@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BITTER | The Digital Revolution</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Three.js and GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        :root {
+            --pioneer-green: #d4ff59;
+            --deep-black: #080808;
+        }
+
+        body {
+            background-color: var(--deep-black);
+            color: #FFFFFF;
+            font-family: 'Space Grotesk', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        h1, h2, .syncopate {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* 3D Canvas Background */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Scanline / Grain Effect for that "Tech" Vibe */
+        .overlay-fx {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.3;
+        }
+
+        .green-glow {
+            text-shadow: 0 0 20px rgba(212, 255, 89, 0.6);
+        }
+
+        /* Custom Scroll Progress */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--pioneer-green);
+            z-index: 1000;
+            width: 0%;
+        }
+
+        /* Section Layouts */
+        .vibe-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        .split-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            max-width: 1400px;
+            gap: 4rem;
+        }
+
+        @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+    display: flex;
+    width: 200%;
+    animation: marquee 20s linear infinite;
+}
+
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+        /* Nav Vibe */
+        .nav-link {
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            font-weight: 700;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover { color: var(--pioneer-green); }
+
+        .reveal-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        /* Circular UI elements like the Corn site */
+        .stat-circle {
+            width: 120px;
+            height: 120px;
+            border: 1px solid rgba(212, 255, 89, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .stat-circle::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border: 1px solid var(--pioneer-green);
+            border-radius: 50%;
+            clip-path: inset(0 50% 50% 0);
+            animation: spin 4s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #contact-modal {
+            background: rgba(8, 8, 8, 0.95);
+            backdrop-filter: blur(20px);
+            display: none;
+        }
+
+        /* Custom Card Vibe */
+.rounded-\[2rem\] {
+    border-radius: 2.5rem;
+}
+
+/* Add a subtle gradient inside cards on hover */
+.group:hover {
+    background: linear-gradient(145deg, rgba(212, 255, 89, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+    transform: translateY(-5px);
+}
+
+/* Realistic Scanline Texture for Hover State */
+.scanline-texture {
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.1) 50%,
+        rgba(0, 0, 0, 0) 50%
+    );
+    background-size: 100% 2px;
+}
+
+/* Service Card Specific Hover */
+.service-card-hover:hover {
+    background-color: #d4ff59 !important;
+    color: #000000 !important;
+}
+
+.service-card-hover:hover .card-opacity {
+    opacity: 1 !important;
+}
+
+.service-card-hover:hover .step-label {
+    color: rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Ensure icons and descriptions turn black on hover */
+.service-card-hover:hover svg {
+    stroke: #000000 !important;
+}
+
+/* Technical Scanline Texture */
+.scanline-texture {
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.1) 50%,
+        rgba(0, 0, 0, 0) 50%
+    );
+    background-size: 100% 2px;
+}
+
+/* Base Card Styles & Hover Inversion */
+.service-card-hover {
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.service-card-hover:hover {
+    background-color: #d4ff59 !important;
+    color: #000000 !important;
+    transform: translateY(-5px);
+}
+
+/* Ensure icons and descriptions turn black on hover */
+.service-card-hover:hover svg {
+    stroke: #000000 !important;
+}
+
+.service-card-hover:hover .icon-container {
+    background-color: rgba(0, 0, 0, 0.08) !important;
+    color: #000000 !important;
+}
+
+.service-card-hover:hover .description-text {
+    color: rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Fix for the "Neural Deploy" style heading */
+.service-card-hover:hover h3 {
+    color: #000000 !important;
+}
+
+/* 1. The Container */
+.sticky-stack-container {
+    position: relative;
+    /* Extra padding at bottom allows the last card to stay sticky for a bit */
+    padding-bottom: 20vh; 
+}
+
+/* 2. The Card Logic */
+.service-card {
+    position: sticky;
+    top: 10vh; /* This is where the card stops and stays fixed */
+    width: 100%;
+    margin-bottom: 20vh; /* Gap between cards before they hit each other */
+    will-change: transform;
+}
+
+/* 3. The Inner Content */
+.service-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 75vh;
+    border-radius: 2.5rem;
+    overflow: hidden;
+    /* High contrast shadow to make the "Top" card pop from the one "Behind" */
+    box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+@media (min-width: 768px) {
+    .service-inner {
+        grid-template-columns: 1.2fr 0.8fr;
+    }
+}
+
+/* 4. Visual Depth: Darken cards as they get covered */
+.service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    border-radius: 2.5rem;
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+    z-index: 20;
+}
+
+/* This targets a card when it is being overlapped by the next sibling */
+.service-card:not(:last-child) {
+    /* Optional: slightly scale down the card behind */
+    transform-origin: center top;
+}
+
+/* Marquee Styles (Standard Scrolling Section) */
+        .marquee-wrapper { overflow: hidden; width: 100%; }
+        .marquee-container { display: flex; white-space: nowrap; margin-bottom: 1.5rem; }
+        
+        .animate-ltr { animation: ltr 40s linear infinite; display: flex; }
+        .animate-rtl { animation: rtl 40s linear infinite; display: flex; }
+
+        @keyframes ltr { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+        @keyframes rtl { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .tech-card {
+            background: #111;
+            border: 1px solid #222;
+            padding: 1.25rem 3rem;
+            border-radius: 100px;
+            margin-right: 1.5rem;
+            font-weight: 800;
+            font-size: 1rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: default;
+            color: #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tech-card:hover {
+            background: #D4FF59;
+            color: #000;
+            border-color: #D4FF59;
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 10px 30px rgba(212, 255, 89, 0.2);
+        }
+
+
+        /* New Work/Image Card Styles */
+        .work-card {
+            width: 400px;
+            height: 250px;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 2rem;
+            margin-right: 2rem;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .work-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            opacity: 0.7;
+        }
+
+        .work-card:hover {
+            border-color: #D4FF59;
+            transform: translateY(-10px);
+        }
+
+        .work-card:hover img {
+            transform: scale(1.1);
+            opacity: 1;
+        }
+
+        .work-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .work-card:hover .work-info {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progress"></div>
+    <div class="overlay-fx"></div>
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-[100] p-6 md:p-10 flex justify-between items-start pointer-events-none">
+        <div class="pointer-events-auto">
+            <div class="text-xl font-bold tracking-tighter syncopate">BITTER<span class="text-[#d4ff59]">_</span>LABS</div>
+            <div class="text-[10px] text-white/30 tracking-[0.4em] uppercase mt-1">Experimental Division</div>
+        </div>
+        
+        <nav class="hidden lg:flex items-center gap-8 pointer-events-auto">
+            <div class="flex gap-6 border-r border-white/10 pr-8">
+                <a href="#services" class="nav-link uppercase text-[#d4ff59] green-glow">AI Services ↗</a>
+                <a href="#industries" class="nav-link uppercase">Industries</a>
+                <a href="#projects" class="nav-link uppercase">Projects</a>
+                <a href="#blog" class="nav-link uppercase">Blog</a>
+                <a href="#contact" class="nav-link uppercase">Contact</a>
+            </div>
+            <a href="https://calendly.com" target="_blank" class="nav-link uppercase bg-[#d4ff59] text-black px-4 py-2 hover:bg-white transition-colors">
+                Book a Call ↗
+            </a>
+        </nav>
+
+        <div class="lg:hidden pointer-events-auto">
+            <button onclick="toggleModal()" class="text-[#d4ff59] text-xs font-bold tracking-widest uppercase">Menu //</button>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="vibe-section">
+        <div class="text-center max-w-5xl">
+            <span class="text-[#d4ff59] text-xs font-bold tracking-[0.5em] uppercase block mb-6 reveal-text">Initializing Protocol v4.0.1</span>
+            <h1 class="text-6xl md:text-[120px] leading-[0.9] font-bold mb-12 reveal-text">
+                RECODING <br> THE <span class="text-[#d4ff59] green-glow">NATURE</span>
+            </h1>
+            <div class="flex justify-center gap-10 items-center">
+                <div class="h-[1px] w-20 bg-white/20"></div>
+                <p class="text-white/40 uppercase tracking-widest text-xs max-w-sm">
+                    Advanced digital growth strategies through the lens of computational biology.
+                </p>
+                <div class="h-[1px] w-20 bg-white/20"></div>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <!-- Result-Style Split Section -->
+    <section id="about" class="vibe-section border-t border-white/5 bg-black/40">
+        <div class="split-content px-4">
+            <div class="flex flex-col justify-center">
+                <h2 class="text-4xl md:text-6xl font-bold mb-8 leading-tight">THE <br>SYNTHETIC <br>EDGE.</h2>
+                <p class="text-white/60 text-lg mb-10 max-w-md">
+                    We don't just build websites. We cultivate digital ecosystems that breathe, react, and evolve alongside your user base.
+                </p>
+                <div class="flex gap-8">
+                    <div class="stat-circle">
+                        <div class="text-center">
+                            <div class="text-xl font-bold">99%</div>
+                            <div class="text-[8px] uppercase tracking-widest text-white/40">Purity</div>
+                        </div>
+                    </div>
+                    <div class="stat-circle">
+                        <div class="text-center">
+                            <div class="text-xl font-bold">12ms</div>
+                            <div class="text-[8px] uppercase tracking-widest text-white/40">Latency</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="relative flex items-center justify-center">
+                <!-- Decorative Frame like the corn site -->
+                <div class="absolute inset-0 border border-[#d4ff59]/10 rounded-sm m-10"></div>
+                <div class="bg-[#d4ff59]/5 p-20 rounded-full blur-3xl absolute"></div>
+                <div class="z-20 text-right">
+                    <div class="text-[100px] font-bold text-white/5 syncopate leading-none">SEQUENCE</div>
+                    <div class="mt-4 text-[#d4ff59] font-mono text-sm">DATA_PATH: ROOT/ASSETS/HELIX_01</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="evolution" class="vibe-section bg-[#0a0a0a] border-y border-white/5 py-32">
+        <div class="max-w-7xl w-full px-4">
+            <div class="grid md:grid-cols-2 gap-20 mb-32 items-center">
+                <div>
+                    <span class="text-[#d4ff59] text-[10px] tracking-[0.6em] uppercase mb-4 block">Core Philosophy</span>
+                    <h2 class="text-4xl md:text-6xl font-bold leading-tight reveal-text">
+                        EMPOWERING <br> DIGITAL <span class="text-white/20 italic">EVOLUTION</span>
+                    </h2>
+                </div>
+                <div class="border-l border-[#d4ff59]/20 pl-8">
+                    <p class="text-white/50 text-lg leading-relaxed mb-6">
+                        We build technology that doesn't just function—it adapts. By merging computational intelligence with scalable architecture, we create systems designed for the next era of the web.
+                    </p>
+                    <div class="flex gap-4 text-[10px] font-bold tracking-widest uppercase text-[#d4ff59]">
+                        <span>[ Scalable ]</span>
+                        <span>[ Intelligent ]</span>
+                        <span>[ Adaptive ]</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative overflow-hidden py-10 border-t border-white/5">
+                <div class="flex whitespace-nowrap gap-12 animate-marquee">
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">REACT</span>
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">NODE.JS</span>
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">PYTHON</span>
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">FLUTTER</span>
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">DJANGO</span>
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">TAILWIND</span>
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">REACT</span>
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">NODE.JS</span>
+                    <span class="text-4xl md:text-6xl font-bold text-white/10 syncopate hover:text-[#d4ff59] transition-colors cursor-default">PYTHON</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="relative py-32 px-6 bg-transparent overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="text-4xl md:text-6xl font-bold mb-20 syncopate tracking-tight text-white">
+            We build technology that<span class="text-[#d4ff59]"> :</span>
+        </h2>
+
+        <div class="grid md:grid-cols-3 gap-6">
+            
+            <div class="group bg-white/5 border border-white/10 p-10 rounded-[2rem] hover:border-[#d4ff59]/50 transition-all duration-500">
+                <div class="w-2 h-2 bg-[#d4ff59] rounded-full mb-8 shadow-[0_0_10px_#d4ff59]"></div>
+                <h3 class="text-2xl font-bold mb-6 leading-tight">Accelerates workflows through automation</h3>
+                <p class="text-white/40 text-sm leading-relaxed">Streamlining complex operations with custom logic and intelligent triggers.</p>
+            </div>
+
+            <div class="group bg-white/5 border border-white/10 p-10 rounded-[2rem] hover:border-[#d4ff59]/50 transition-all duration-500">
+                <div class="w-2 h-2 bg-[#d4ff59] rounded-full mb-8 shadow-[0_0_10px_#d4ff59]"></div>
+                <h3 class="text-2xl font-bold mb-6 leading-tight">Enhances decision-making using data and AI</h3>
+                <p class="text-white/40 text-sm leading-relaxed">Transforming raw data into actionable insights with predictive modeling.</p>
+            </div>
+
+            <div class="group bg-white/5 border border-white/10 p-10 rounded-[2rem] hover:border-[#d4ff59]/50 transition-all duration-500">
+                <div class="w-2 h-2 bg-[#d4ff59] rounded-full mb-8 shadow-[0_0_10px_#d4ff59]"></div>
+                <h3 class="text-2xl font-bold mb-6 leading-tight">Boosts customer experience with digital interfaces</h3>
+                <p class="text-white/40 text-sm leading-relaxed">Creating intuitive, fast, and beautiful touchpoints for your users.</p>
+            </div>
+
+            <div class="group bg-white/5 border border-white/10 p-10 rounded-[2rem] hover:border-[#d4ff59]/50 transition-all duration-500">
+                <div class="w-2 h-2 bg-[#d4ff59] rounded-full mb-8 shadow-[0_0_10px_#d4ff59]"></div>
+                <h3 class="text-2xl font-bold mb-6 leading-tight">Reduces operational costs through integration</h3>
+                <p class="text-white/40 text-sm leading-relaxed">Unifying your stack to eliminate friction and wasted resources.</p>
+            </div>
+
+            <div class="group md:col-span-2 bg-white/5 border border-white/10 p-10 rounded-[2rem] hover:border-[#d4ff59]/50 transition-all duration-500">
+                <div class="w-2 h-2 bg-[#d4ff59] rounded-full mb-8 shadow-[0_0_10px_#d4ff59]"></div>
+                <h3 class="text-2xl font-bold mb-6 leading-tight">Prepares your business for the future of digital transformation</h3>
+                <p class="text-white/40 text-sm leading-relaxed">Scalable architecture designed to handle tomorrow's growth today.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="relative py-24 px-6 bg-transparent overflow-hidden border-t border-white/5">
+    <div class="max-w-7xl mx-auto text-center md:text-left">
+        <span class="text-[#d4ff59] text-[10px] tracking-[0.6em] uppercase mb-6 block">Our Mission</span>
+        <h2 class="text-3xl md:text-5xl font-bold mb-10 syncopate leading-tight">
+            Turn your challenges into <br> 
+            <span class="text-[#d4ff59] green-glow">powerful digital opportunities.</span>
+        </h2>
+    </div>
+</section>
+
+<section class="relative py-24 px-6 bg-transparent overflow-hidden">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+        <div>
+            <h2 class="text-5xl md:text-7xl font-bold leading-[1.1] reveal-text">
+                AI SOLUTIONS <br>
+                THAT <span class="text-white/20 italic">TRANSFORM</span> <br>
+                YOUR BUSINESS
+            </h2>
+        </div>
+
+        <div class="space-y-8">
+            <p class="text-xl md:text-2xl text-white/80 font-light leading-relaxed">
+                Artificial Intelligence is reshaping how companies operate — and we help you stay ahead.
+            </p>
+            <div class="h-[1px] w-full bg-white/10"></div>
+            <p class="text-white/50 text-lg leading-relaxed">
+                Our AI-driven solutions are designed to 
+                <span class="text-white font-bold">automate tasks</span>, 
+                <span class="text-white font-bold">enhance accuracy</span>, 
+                <span class="text-white font-bold">predict outcomes</span>, and 
+                <span class="text-[#d4ff59] font-bold">unlock new business opportunities.</span>
+            </p>
+        </div>
+    </div>
+</section>
+
+<section id="capabilities" class="relative py-32 px-6 bg-transparent">
+    <div class="max-w-7xl mx-auto">
+        <span class="text-white/20 text-[10px] tracking-[0.8em] uppercase mb-16 block syncopate">Our AI Capabilities</span>
+        
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] overflow-hidden cursor-pointer">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                
+                <div class="relative z-10">
+                    <div class="icon-container w-12 h-12 bg-[#d4ff59] rounded-xl flex items-center justify-center mb-8 text-black transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 19.07-1.41-1.41"/><path d="M12 22v2"/><path d="m6.34 17.66-1.41 1.41"/><path d="M2 12h2"/><path d="m7.76 7.76-1.41-1.41"/><circle cx="12" cy="12" r="4"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 syncopate tracking-tight">AI Automation</h3>
+                    <p class="description-text text-white/40 text-sm leading-relaxed transition-colors duration-300">Streamline repetitive work with automated workflows and intelligent processes.</p>
+                </div>
+            </div>
+
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] overflow-hidden cursor-pointer">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-container w-12 h-12 bg-[#d4ff59] rounded-xl flex items-center justify-center mb-8 text-black transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.27 6.96 8.73 5.05 8.73-5.05"/><path d="M12 22.08V12"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 syncopate tracking-tight">Machine Learning</h3>
+                    <p class="description-text text-white/40 text-sm leading-relaxed transition-colors duration-300">Tailored ML models built for classification, recommendation, and fraud detection.</p>
+                </div>
+            </div>
+
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] overflow-hidden cursor-pointer">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-container w-12 h-12 bg-[#d4ff59] rounded-xl flex items-center justify-center mb-8 text-black transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 syncopate tracking-tight">AI Chatbots</h3>
+                    <p class="description-text text-white/40 text-sm leading-relaxed transition-colors duration-300">24/7 conversational AI that improves customer service and engagement.</p>
+                </div>
+            </div>
+
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] overflow-hidden cursor-pointer">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-container w-12 h-12 bg-[#d4ff59] rounded-xl flex items-center justify-center mb-8 text-black transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 20-3.5-3.5"/><path d="M3 3v18h18"/><path d="m7 15 4-4 4 4 5-5"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 syncopate tracking-tight">Predictive Analytics</h3>
+                    <p class="description-text text-white/40 text-sm leading-relaxed transition-colors duration-300">Use historical data to forecast sales, behavior, and market trends.</p>
+                </div>
+            </div>
+
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] overflow-hidden cursor-pointer">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-container w-12 h-12 bg-[#d4ff59] rounded-xl flex items-center justify-center mb-8 text-black transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 syncopate tracking-tight">Computer Vision</h3>
+                    <p class="description-text text-white/40 text-sm leading-relaxed transition-colors duration-300">Image processing, object detection, and real-time monitoring tools.</p>
+                </div>
+            </div>
+
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] overflow-hidden cursor-pointer">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-container w-12 h-12 bg-[#d4ff59] rounded-xl flex items-center justify-center mb-8 text-black transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 syncopate tracking-tight">NLP Systems</h3>
+                    <p class="description-text text-white/40 text-sm leading-relaxed transition-colors duration-300">Document analysis, sentiment detection, and smart search systems.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section id="web-dev" class="relative py-32 px-6 bg-transparent overflow-hidden border-t border-white/5">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+        
+        <div>
+            <h2 class="text-6xl md:text-8xl font-bold leading-[0.95] reveal-text">
+                WEB <br>
+                DEVELOPMENT <br>
+                THAT <span class="text-[#d4ff59] green-glow">DELIVERS</span> <br>
+                RESULTS
+            </h2>
+        </div>
+
+        <div class="space-y-10">
+            <p class="text-xl md:text-2xl text-white/80 font-light leading-relaxed">
+                Your website is more than an online presence — it’s the digital engine of your business.
+            </p>
+            <div class="h-[1px] w-24 bg-[#d4ff59]/30"></div>
+            <p class="text-white/50 text-lg leading-relaxed max-w-lg">
+                We build high-performance web solutions that are 
+                <span class="text-white font-bold">fast</span>, 
+                <span class="text-white font-bold">secure</span>, 
+                <span class="text-white font-bold">scalable</span>, and designed to impress.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<section id="web-services" class="relative py-24 px-6 bg-transparent">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-3 gap-6 mb-6">
+            
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] transition-all duration-300 cursor-pointer overflow-hidden">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-bg w-14 h-14 bg-[#1a1a1a] border border-white/10 rounded-2xl flex items-center justify-center mb-8 shadow-inner transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4ff59" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-[0_0_8px_rgba(212,255,89,0.5)] transition-all duration-300"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Business Sites</h3>
+                    <p class="text-white/40 group-hover:text-black/60 text-sm leading-relaxed transition-colors duration-300">Professional, responsive websites that represent your brand and communicate value.</p>
+                </div>
+            </div>
+
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] transition-all duration-300 cursor-pointer overflow-hidden">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-bg w-14 h-14 bg-[#1a1a1a] border border-white/10 rounded-2xl flex items-center justify-center mb-8 shadow-inner transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4ff59" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-[0_0_8px_rgba(212,255,89,0.5)] transition-all duration-300"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">E-Commerce</h3>
+                    <p class="text-white/40 group-hover:text-black/60 text-sm leading-relaxed transition-colors duration-300">End-to-end online stores with secure payments and seamless user experiences.</p>
+                </div>
+            </div>
+
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] transition-all duration-300 cursor-pointer overflow-hidden">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-bg w-14 h-14 bg-[#1a1a1a] border border-white/10 rounded-2xl flex items-center justify-center mb-8 shadow-inner transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4ff59" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-[0_0_8px_rgba(212,255,89,0.5)] transition-all duration-300"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Dashboards</h3>
+                    <p class="text-white/40 group-hover:text-black/60 text-sm leading-relaxed transition-colors duration-300">Data-driven portals for real-time insights and simplified management.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] transition-all duration-300 cursor-pointer overflow-hidden">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-bg w-14 h-14 bg-[#1a1a1a] border border-white/10 rounded-2xl flex items-center justify-center mb-8 shadow-inner transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4ff59" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-[0_0_8px_rgba(212,255,89,0.5)] transition-all duration-300"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Web Apps</h3>
+                    <p class="text-white/40 group-hover:text-black/60 text-sm leading-relaxed transition-colors duration-300">Custom applications engineered for complex workflows and automation.</p>
+                </div>
+            </div>
+
+            <div class="service-card-hover group relative bg-white/[0.03] border border-white/10 p-10 rounded-[2.5rem] transition-all duration-300 cursor-pointer overflow-hidden">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scanline-texture pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="icon-bg w-14 h-14 bg-[#1a1a1a] border border-white/10 rounded-2xl flex items-center justify-center mb-8 shadow-inner transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4ff59" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-[0_0_8px_rgba(212,255,89,0.5)] transition-all duration-300"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m2.6 12.14 8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83"/><path d="m2.6 16.14 8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83"/></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">SaaS Platforms</h3>
+                    <p class="text-white/40 group-hover:text-black/60 text-sm leading-relaxed transition-colors duration-300">Scalable, cloud-based software products built to serve thousands of users efficiently.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-6 py-24">
+        <div class="mb-20 text-center md:text-left">
+            <h2 class="text-4xl md:text-6xl font-black mb-6">Our Core Services</h2>
+            <p class="text-xl text-zinc-400 max-w-2xl">Tailored solutions built with precision and modern technology.</p>
+        </div>
+
+        <div class="sticky-stack-container">
+            <!-- Card 1: UI/UX -->
+            <div class="service-card" style="z-index: 1;">
+                <div class="service-inner bg-[#F1F5F9] text-black">
+                    <div class="p-8 md:p-20 flex flex-col justify-center">
+                        <span class="text-xs font-black uppercase tracking-widest mb-4 opacity-50">Discovery & Design</span>
+                        <h3 class="text-4xl md:text-6xl font-black mb-6">UI UX Design</h3>
+                        <p class="text-lg text-zinc-600 mb-10 max-w-md">
+                            Create a trusted, global brand with our expert designs. We focus on conversion, accessibility, and sheer visual beauty.
+                        </p>
+                        <div class="grid grid-cols-2 gap-y-4 gap-x-8 font-bold text-sm">
+                            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> UI UX Consulting</div>
+                            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> UX Research</div>
+                            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Usability Testing</div>
+                            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Visual Design</div>
+                        </div>
+                    </div>
+                    <div class="bg-zinc-200/50 flex items-center justify-center p-8">
+                        <div class="w-full h-full rounded-2xl bg-white shadow-2xl p-4 overflow-hidden transform rotate-2">
+                             <img src="https://images.unsplash.com/photo-1586717791821-3f44a563dc4c?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover rounded-xl" alt="UI Design">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Web Design -->
+            <div class="service-card" style="z-index: 2;">
+                <div class="service-inner bg-[#FFDC00] text-black">
+                    <div class="p-8 md:p-20 flex flex-col justify-center">
+                        <span class="text-xs font-black uppercase tracking-widest mb-4 opacity-70">Creative Web</span>
+                        <h3 class="text-4xl md:text-6xl font-black mb-6">Web Design</h3>
+                        <p class="text-lg text-zinc-900 mb-10 max-w-md">
+                            Get a website that looks great and drives real results. We build experiences that turn visitors into loyal customers.
+                        </p>
+                        <div class="grid grid-cols-2 gap-y-4 gap-x-8 font-bold text-sm">
+                            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Brand Strategy</div>
+                            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Architecture</div>
+                            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Responsive</div>
+                            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Optimization</div>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-400 flex items-center justify-center p-8">
+                        <div class="w-full aspect-video rounded-2xl bg-black shadow-2xl overflow-hidden transform -rotate-2">
+                             <img src="https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover" alt="Web Design">
+                        </div>
+                    </div>
+                </div>
+            </div>
+           
+            <div class="service-card" style="z-index: 4;">
+    <div class="service-inner bg-[#0B0B0B] text-white border border-zinc-800">
+        <div class="p-8 md:p-20 flex flex-col justify-center">
+            <span class="text-xs font-black uppercase tracking-widest mb-4 lime-text">Artificial Intelligence</span>
+            <h3 class="text-4xl md:text-6xl font-black mb-6">AI Solutions</h3>
+            <p class="text-lg text-zinc-400 mb-10 max-w-md">
+                Automate complex workflows and unlock predictive insights with custom-built intelligence engines.
+            </p>
+            <div class="grid grid-cols-2 gap-y-4 gap-x-8 font-bold text-sm">
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-[#D4FF59] rounded-full"></div> AI-Powered Tools</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-[#D4FF59] rounded-full"></div> Predictive Models</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-[#D4FF59] rounded-full"></div> Smart Chatbots</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-[#D4FF59] rounded-full"></div> Automation Systems</div>
+            </div>
+        </div>
+        <div class="bg-zinc-900 flex items-center justify-center p-8">
+            <div class="w-full h-full rounded-2xl bg-gradient-to-br from-zinc-800 to-black shadow-2xl p-8 flex items-center justify-center">
+                 <div class="w-24 h-24 rounded-full bg-[#D4FF59] blur-3xl opacity-20 animate-pulse"></div>
+                 <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#D4FF59" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="service-card" style="z-index: 5;">
+    <div class="service-inner bg-[#E2E8F0] text-black">
+        <div class="p-8 md:p-20 flex flex-col justify-center">
+            <span class="text-xs font-black uppercase tracking-widest mb-4 opacity-50">Enterprise</span>
+            <h3 class="text-4xl md:text-6xl font-black mb-6">Custom Software</h3>
+            <p class="text-lg text-zinc-600 mb-10 max-w-md">
+                End-to-end bespoke development tailored to your unique business logic and infrastructure needs.
+            </p>
+            <div class="grid grid-cols-2 gap-y-4 gap-x-8 font-bold text-sm">
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> IT Consulting</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> DB Management</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Cloud Infra</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> System Audits</div>
+            </div>
+        </div>
+        <div class="bg-slate-300 flex items-center justify-center p-8">
+            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover rounded-xl shadow-2xl" alt="Coding">
+        </div>
+    </div>
+</div>
+
+<div class="service-card" style="z-index: 6;">
+    <div class="service-inner bg-[#0066FF] text-white">
+        <div class="p-8 md:p-20 flex flex-col justify-center">
+            <span class="text-xs font-black uppercase tracking-widest mb-4 opacity-70">Native Apps</span>
+            <h3 class="text-4xl md:text-6xl font-black mb-6">Mobile Apps</h3>
+            <p class="text-lg text-blue-100 mb-10 max-w-md">
+                High-performance mobile experiences built to leverage the full power of modern smartphone hardware.
+            </p>
+            <div class="grid grid-cols-2 gap-y-4 gap-x-8 font-bold text-sm">
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-white rounded-full"></div> Android Dev</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-white rounded-full"></div> iOS Development</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-white rounded-full"></div> App Store SEO</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-white rounded-full"></div> Push Systems</div>
+            </div>
+        </div>
+        <div class="bg-blue-700 flex items-center justify-center p-8">
+            <div class="w-64 h-[500px] bg-black rounded-[3rem] border-[8px] border-zinc-800 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 w-full h-6 bg-zinc-800 flex justify-center items-end pb-1"><div class="w-16 h-1 bg-zinc-700 rounded-full"></div></div>
+                <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover" alt="Mobile App">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="service-card" style="z-index: 7;">
+    <div class="service-inner bg-[#FFFFFF] text-black">
+        <div class="p-8 md:p-20 flex flex-col justify-center">
+            <span class="text-xs font-black uppercase tracking-widest mb-4 opacity-50">Multi-Platform</span>
+            <h3 class="text-4xl md:text-6xl font-black mb-6">Cross-Platform</h3>
+            <p class="text-lg text-zinc-600 mb-10 max-w-md">
+                Build once, deploy everywhere. We use industry-leading frameworks to reduce costs without compromising quality.
+            </p>
+            <div class="grid grid-cols-2 gap-y-4 gap-x-8 font-bold text-sm">
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Flutter Apps</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> React Native</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Code Sharing</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Fast Delivery</div>
+            </div>
+        </div>
+        <div class="bg-zinc-100 flex items-center justify-center p-12">
+             <div class="flex -space-x-12">
+                <div class="w-40 h-56 bg-white rounded-2xl shadow-xl border border-zinc-200 p-4 flex items-center justify-center transform -rotate-6">
+                    <img src="https://cdn.worldvectorlogo.com/logos/flutter.svg" class="w-16 h-16" alt="Flutter">
+                </div>
+                <div class="w-40 h-56 bg-zinc-900 rounded-2xl shadow-xl p-4 flex items-center justify-center transform rotate-6">
+                    <img src="https://cdn.worldvectorlogo.com/logos/react-2.svg" class="w-16 h-16" alt="React Native">
+                </div>
+             </div>
+        </div>
+    </div>
+</div>
+
+<div class="service-card" style="z-index: 8;">
+    <div class="service-inner bg-[#D4FF59] text-black">
+        <div class="p-8 md:p-20 flex flex-col justify-center">
+            <span class="text-xs font-black uppercase tracking-widest mb-4 opacity-60">Team Scaling</span>
+            <h3 class="text-4xl md:text-6xl font-black mb-6">Staff Augmentation</h3>
+            <p class="text-lg text-zinc-800 mb-10 max-w-md">
+                Instantly scale your internal team with our vetted, world-class developers. No recruitment overhead.
+            </p>
+            <div class="grid grid-cols-2 gap-y-4 gap-x-8 font-bold text-sm">
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Hire Flutter Devs</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Hire Node.js Devs</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Hire React Devs</div>
+                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-black rounded-full"></div> Full-time Talent</div>
+            </div>
+        </div>
+        <div class="bg-[#C0EB4D] flex items-center justify-center p-8">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="w-24 h-24 rounded-full bg-white border-4 border-black overflow-hidden"><img src="https://i.pravatar.cc/150?u=1" alt="dev"></div>
+                <div class="w-24 h-24 rounded-full bg-black border-4 border-white overflow-hidden mt-8"><img src="https://i.pravatar.cc/150?u=2" alt="dev"></div>
+                <div class="w-24 h-24 rounded-full bg-zinc-800 border-4 border-black overflow-hidden"><img src="https://i.pravatar.cc/150?u=3" alt="dev"></div>
+                <div class="w-24 h-24 rounded-full bg-white border-4 border-white overflow-hidden mt-8"><img src="https://i.pravatar.cc/150?u=4" alt="dev"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+            
+        </div>
+    </section>
+
+     <section id="tech" class="py-32 relative bg-transparent overflow-hidden border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 mb-20 text-center">
+            <span class="text-[#D4FF59] text-xs font-black uppercase tracking-[0.4em] mb-6 block">The Stack</span>
+            <h2 class="text-4xl md:text-7xl font-black tracking-tighter mb-6">Built with the best.</h2>
+            <p class="text-zinc-500 max-w-2xl mx-auto text-lg">We leverage industry-leading technologies to build high-performance products that are ready to scale from day one.</p>
+        </div>
+
+        <div class="marquee-wrapper">
+            <!-- Row 1: Left to Right -->
+            <div class="marquee-container">
+                <div class="marquee-content animate-ltr">
+                    <div class="tech-card"><span>React.js</span></div>
+                    <div class="tech-card"><span>Next.js</span></div>
+                    <div class="tech-card"><span>TypeScript</span></div>
+                    <div class="tech-card"><span>Tailwind CSS</span></div>
+                    <div class="tech-card"><span>Node.js</span></div>
+                    <div class="tech-card"><span>PostgreSQL</span></div>
+                    <div class="tech-card"><span>Redis</span></div>
+                    <div class="tech-card"><span>AWS</span></div>
+                    <!-- Duplicate -->
+                    <div class="tech-card"><span>React.js</span></div>
+                    <div class="tech-card"><span>Next.js</span></div>
+                    <div class="tech-card"><span>TypeScript</span></div>
+                    <div class="tech-card"><span>Tailwind CSS</span></div>
+                    <div class="tech-card"><span>Node.js</span></div>
+                    <div class="tech-card"><span>PostgreSQL</span></div>
+                    <div class="tech-card"><span>Redis</span></div>
+                    <div class="tech-card"><span>AWS</span></div>
+                </div>
+            </div>
+
+            <!-- Row 2: Right to Left -->
+            <div class="marquee-container">
+                <div class="marquee-content animate-rtl">
+                    <div class="tech-card"><span>Python</span></div>
+                    <div class="tech-card"><span>Supabase</span></div>
+                    <div class="tech-card"><span>Go Lang</span></div>
+                    <div class="tech-card"><span>GraphQL</span></div>
+                    <div class="tech-card"><span>Docker</span></div>
+                    <div class="tech-card"><span>Kubernetes</span></div>
+                    <div class="tech-card"><span>Vercel</span></div>
+                    <div class="tech-card"><span>Stripe</span></div>
+                    <!-- Duplicate -->
+                    <div class="tech-card"><span>Python</span></div>
+                    <div class="tech-card"><span>Supabase</span></div>
+                    <div class="tech-card"><span>Go Lang</span></div>
+                    <div class="tech-card"><span>GraphQL</span></div>
+                    <div class="tech-card"><span>Docker</span></div>
+                    <div class="tech-card"><span>Kubernetes</span></div>
+                    <div class="tech-card"><span>Vercel</span></div>
+                    <div class="tech-card"><span>Stripe</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. WORK SAMPLES SECTION (NEW IMAGE MARQUEE) -->
+    <section id="works" class="py-32 bg-transparent border-t border-zinc-900">
+        <div class="max-w-7xl mx-auto px-6 mb-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <span class="text-[#D4FF59] text-xs font-black uppercase tracking-[0.4em] mb-6 block">Portfolio</span>
+                    <h2 class="text-4xl md:text-7xl font-black tracking-tighter">Recent Works.</h2>
+                </div>
+                <p class="text-zinc-500 max-w-md text-lg md:text-right">A curated selection of the interfaces and products we've brought to life recently.</p>
+            </div>
+        </div>
+
+        <div class="marquee-wrapper">
+            <div class="marquee-container">
+                <div class="marquee-content animate-ltr">
+                    <!-- Project 1 -->
+                    <div class="work-card">
+                        <img src="https://images.unsplash.com/photo-1551288049-bbbda536339a?auto=format&fit=crop&q=80&w=800" alt="SaaS Dashboard">
+                        <div class="work-info">
+                            <p class="text-[#D4FF59] font-black text-xs uppercase mb-1">Fintech</p>
+                            <h4 class="text-white font-bold">Zenith Banking UI</h4>
+                        </div>
+                    </div>
+                    <!-- Project 2 -->
+                    <div class="work-card">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800" alt="Analytics App">
+                        <div class="work-info">
+                            <p class="text-[#D4FF59] font-black text-xs uppercase mb-1">Analytics</p>
+                            <h4 class="text-white font-bold">DataCore Platform</h4>
+                        </div>
+                    </div>
+                    <!-- Project 3 -->
+                    <div class="work-card">
+                        <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80&w=800" alt="Creative Tool">
+                        <div class="work-info">
+                            <p class="text-[#D4FF59] font-black text-xs uppercase mb-1">AI Tool</p>
+                            <h4 class="text-white font-bold">NeuralCanvas AI</h4>
+                        </div>
+                    </div>
+                    <!-- Project 4 -->
+                    <div class="work-card">
+                        <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&q=80&w=800" alt="Mobile App">
+                        <div class="work-info">
+                            <p class="text-[#D4FF59] font-black text-xs uppercase mb-1">Mobile</p>
+                            <h4 class="text-white font-bold">Velo Delivery App</h4>
+                        </div>
+                    </div>
+                    <!-- DUPLICATE FOR SEAMLESS LOOP -->
+                    <div class="work-card">
+                        <img src="https://images.unsplash.com/photo-1551288049-bbbda536339a?auto=format&fit=crop&q=80&w=800" alt="SaaS Dashboard">
+                        <div class="work-info">
+                            <p class="text-[#D4FF59] font-black text-xs uppercase mb-1">Fintech</p>
+                            <h4 class="text-white font-bold">Zenith Banking UI</h4>
+                        </div>
+                    </div>
+                    <div class="work-card">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800" alt="Analytics App">
+                        <div class="work-info">
+                            <p class="text-[#D4FF59] font-black text-xs uppercase mb-1">Analytics</p>
+                            <h4 class="text-white font-bold">DataCore Platform</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- Services Sequence -->
+    <section id="services" class="vibe-section py-40">
+        <div class="w-full max-w-7xl">
+            <div class="grid md:grid-cols-3 gap-1 px-4">
+                <div class="group border border-white/10 p-12 hover:bg-[#d4ff59] hover:text-black transition-all duration-500 cursor-pointer">
+                    <span class="text-xs font-bold block mb-20 opacity-40">STEP_01</span>
+                    <h3 class="text-3xl font-bold mb-6 syncopate">GENOME<br>ANALYSIS</h3>
+                    <p class="text-sm opacity-60 group-hover:opacity-100">Deconstructing your brand identity to its core components before rebuilding.</p>
+                </div>
+                <div class="group border border-white/10 p-12 hover:bg-[#d4ff59] hover:text-black transition-all duration-500 cursor-pointer">
+                    <span class="text-xs font-bold block mb-20 opacity-40">STEP_02</span>
+                    <h3 class="text-3xl font-bold mb-6 syncopate">3D<br>MORPHOLOGY</h3>
+                    <p class="text-sm opacity-60 group-hover:opacity-100">Crafting high-fidelity spatial experiences using custom WebGL shaders.</p>
+                </div>
+                <div class="group border border-white/10 p-12 hover:bg-[#d4ff59] hover:text-black transition-all duration-500 cursor-pointer">
+                    <span class="text-xs font-bold block mb-20 opacity-40">STEP_03</span>
+                    <h3 class="text-3xl font-bold mb-6 syncopate">NEURAL<br>DEPLOY</h3>
+                    <p class="text-sm opacity-60 group-hover:opacity-100">Launching AI-driven interfaces that adapt to user behavior in real-time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="vibe-section bg-black">
+        <div class="text-center">
+            <h2 class="text-5xl md:text-8xl font-bold mb-12 syncopate">JOIN THE <br><span class="text-[#d4ff59]">REVOLUTION</span></h2>
+            <button onclick="toggleModal()" class="px-16 py-6 border border-[#d4ff59] text-[#d4ff59] hover:bg-[#d4ff59] hover:text-black transition-all font-bold uppercase tracking-widest">
+                Initiate Contact
+            </button>
+            <div class="mt-40 flex flex-wrap justify-center gap-10 text-[10px] tracking-[0.4em] text-white/20 uppercase font-bold">
+                <span>© Bitter Labs 2024</span>
+                <span>Coordinates: 45.4642° N, 9.1900° E</span>
+                <span>Privacy_Protocol</span>
+                <span>Terms_of_Sync</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Contact Modal -->
+    <div id="contact-modal" class="fixed inset-0 z-[200] items-center justify-center p-6">
+        <div class="w-full max-w-2xl bg-[#111] border border-white/10 p-12 relative">
+            <button onclick="toggleModal()" class="absolute top-8 right-8 text-white/40 hover:text-white uppercase text-xs tracking-widest font-bold">Close X</button>
+            <h2 class="text-3xl font-bold mb-12 syncopate">Transmitting Data</h2>
+            <form class="space-y-8">
+                <div class="border-b border-white/10 pb-2">
+                    <label class="text-[10px] uppercase tracking-widest text-[#d4ff59] block mb-2">Subject_Name</label>
+                    <input type="text" class="bg-transparent w-full outline-none text-xl font-light" placeholder="John Doe">
+                </div>
+                <div class="border-b border-white/10 pb-2">
+                    <label class="text-[10px] uppercase tracking-widest text-[#d4ff59] block mb-2">Signal_Endpoint</label>
+                    <input type="email" class="bg-transparent w-full outline-none text-xl font-light" placeholder="user@domain.com">
+                </div>
+                <div class="border-b border-white/10 pb-2">
+                    <label class="text-[10px] uppercase tracking-widest text-[#d4ff59] block mb-2">Objective_Details</label>
+                    <textarea class="bg-transparent w-full outline-none text-xl font-light h-20" placeholder="Describe the mission..."></textarea>
+                </div>
+                <button type="button" class="w-full py-6 bg-[#d4ff59] text-black font-bold uppercase tracking-widest">Begin Transmission</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 1. THREE.JS "HELIX" BACKGROUND
+        const canvas = document.querySelector('#webgl-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Create an organic point cloud (the corn/DNA feel)
+        const particlesCount = 2500;
+        const posArray = new Float32Array(particlesCount * 3);
+        
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 10;
+        }
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.008,
+            color: 0xd4ff59,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Core Helix Shape
+        const helixGeometry = new THREE.TorusKnotGeometry(1.5, 0.4, 100, 16);
+        const helixMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0xd4ff59, 
+            wireframe: true,
+            transparent: true,
+            opacity: 0.15
+        });
+        const helix = new THREE.Mesh(helixGeometry, helixMaterial);
+        scene.add(helix);
+
+        camera.position.z = 5;
+
+        // Animation Loop
+        const animate = () => {
+            requestAnimationFrame(animate);
+            particlesMesh.rotation.y += 0.001;
+            helix.rotation.y += 0.005;
+            helix.rotation.x += 0.002;
+            renderer.render(scene, camera);
+        };
+        window.onload = animate;
+
+        // 2. GSAP SCROLL ORCHESTRATION
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Progress Bar
+        gsap.to("#progress", {
+            width: "100%",
+            scrollTrigger: { scrub: 0.3 }
+        });
+
+        // Text Reveals
+        document.querySelectorAll('.reveal-text').forEach(text => {
+            gsap.from(text, {
+                y: 50,
+                opacity: 0,
+                duration: 1.5,
+                ease: "power4.out",
+                scrollTrigger: {
+                    trigger: text,
+                    start: "top 90%"
+                }
+            });
+        });
+
+        // 3D Parallax on Scroll
+        gsap.to(camera.position, {
+            z: 2,
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 1
+            }
+        });
+
+        // 3. UI FUNCTIONS
+        function toggleModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        // Mouse interaction for 3D
+        let mouseX = 0, mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) - 0.5;
+            mouseY = (e.clientY / window.innerHeight) - 0.5;
+            
+            gsap.to(particlesMesh.rotation, {
+                y: mouseX * 0.5,
+                x: mouseY * 0.5,
+                duration: 2
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
